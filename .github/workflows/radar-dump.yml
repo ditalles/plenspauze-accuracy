@@ -1,0 +1,33 @@
+# Handmatige controleknop voor de ruwe radarbeelden.
+#
+# WAAROM APART. De gewone logger draait vijf uur per run met een
+# concurrency-groep, dus een handmatige run belandt daar uren achter in de
+# wachtrij. Deze workflow staat los en start meteen.
+#
+# WAT HIJ DOET. radarbeelden.py --dump print de volledige HDF5-structuur van
+# een echt KNMI-bestand, de kalibratieformule, de roostertransformatie en per
+# meetlocatie de rij, kolom en gemeten millimeters. Die laatste moeten
+# overeenkomen met `station` en `meterRadar` in de hoofdlog van hetzelfde
+# tijdstip; komen ze niet overeen, dan klopt de georeferentie niet en meet je
+# maandenlang de verkeerde plek.
+#
+# Hij schrijft niets weg. Puur kijken.
+name: radar-dump
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet h5py numpy
+      - name: Structuur van een echt radarbestand
+        env:
+          KNMI_OPENDATA_KEY: ${{ secrets.KNMI_OPENDATA_KEY }}
+        run: python3 radarbeelden.py --dump --frames 1

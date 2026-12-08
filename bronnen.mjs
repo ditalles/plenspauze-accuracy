@@ -93,6 +93,46 @@ for (const b of tel) {
   );
 }
 
+// ── Radarbeelden ────────────────────────────────────────────────────────────
+// Die staan niet in de opnames maar in data/radar/, dus ze hebben hun eigen
+// controle. Zonder deze regel zou radarbeelden.py maanden stil kunnen staan
+// terwijl bronnen.mjs 'alle bronnen leveren' meldt — precies de fout van
+// september: de logger draaide, maar één bron schreef niets.
+// Ondergrens 12 per etmaal is ruim: verwacht zijn er 144 tot 288. Het gaat
+// erom dat 'nul' opvalt, niet om de precieze opbrengst.
+const RADAR_ONDERGRENS = 12;
+let radarN = 0;
+try {
+  const radarDir = 'data/radar';
+  for (const f of (await readdir(radarDir)).filter((f) => f.endsWith('.ndjson')).sort().slice(-3)) {
+    for (const regel of (await readFile(`${radarDir}/${f}`, 'utf8')).split('\n')) {
+      if (!regel.trim()) continue;
+      const t = regel.match(/"t":"([^"]+)"/)?.[1];
+      if (t && Date.parse(t) >= grens) radarN++;
+    }
+  }
+} catch {
+  /* map bestaat nog niet: dan is radarN 0 en klaagt de regel hieronder */
+}
+// Pas klagen als het ooit heeft gewerkt. Anders faalt deze taak elk uur
+// vanaf het moment dat radarbeelden.py erin staat tot de eerste geslaagde
+// run, en krijg je een stroom foutmails over iets dat nog niet kan werken.
+// Een bron die nooit heeft gedraaid is een taak, geen storing.
+let radarOoit = 0;
+try {
+  for (const f of (await readdir('data/radar')).filter((f) => f.endsWith('.ndjson'))) {
+    radarOoit += (await readFile(`data/radar/${f}`, 'utf8')).trim() ? 1 : 0;
+  }
+} catch {
+  /* map bestaat nog niet */
+}
+const radarKapot = radarOoit > 0 && radarN < RADAR_ONDERGRENS;
+if (radarKapot) stil++;
+console.log(
+  `   ${radarKapot ? '✗' : radarOoit ? '✓' : '·'}  ${'radarbeelden (ruw)'.padEnd(26)} ${String(radarN).padStart(5)} / ${RADAR_ONDERGRENS}+ beelden` +
+    (radarKapot ? '   ← STIL' : radarOoit ? '' : '   (nog niet gestart)'),
+);
+
 if (alleStil) {
   console.log('\n   Alles stil: dit is de ronde zelf, geen losse bron.');
   process.exit(1);

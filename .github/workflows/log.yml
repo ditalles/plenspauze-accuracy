@@ -45,6 +45,21 @@ jobs:
           # 24 is de huidige LTS en gelijk aan waar de acties zelf op draaien.
           node-version: 24
 
+      # Python alleen voor radarbeelden.py: de ruwe KNMI-radarbestanden zijn
+      # HDF5 en dat kan Node niet lezen zonder een extra pakket. Liever een
+      # tweede taal in de CI dan een npm-afhankelijkheid in een logger die nu
+      # nul afhankelijkheden heeft.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # continue-on-error: de logger is het product. Faalt deze installatie,
+      # dan moeten de metingen gewoon doorgaan; radarbeelden.py slaat zichzelf
+      # dan over en bronnen.mjs meldt het.
+      - name: HDF5-lezer installeren
+        continue-on-error: true
+        run: pip install --quiet h5py numpy
+
       - name: Zelf-pacende logger (opname elke 10 min, ~5 uur lang)
         # Eigen KNMI-sleutels via secrets, nooit in de broncode: deze repo is
         # publiek. Elke dienst heeft zijn EIGEN sleutel — open data, WMS en EDR
@@ -63,6 +78,10 @@ jobs:
           N=0
           while [ "$(date +%s)" -lt "$END" ]; do
             node log.mjs || echo "log.mjs faalde, ga door"
+            # Ruwe radarbeelden, voor een eigen extrapolatie. Apart proces en
+            # apart bestand, zodat een storing hier de metingen niet raakt —
+            # dezelfde scheiding als de per-bron vangnetten in log.mjs.
+            python3 radarbeelden.py || echo "radarbeelden.py faalde, ga door"
             git add data/
             if ! git diff --cached --quiet; then
               git commit -q -m "log: opname $(date -u +%Y-%m-%dT%H:%MZ)"
@@ -88,6 +107,22 @@ jobs:
             [ "$(date +%s)" -lt "$END" ] && sleep 600
           done
           echo "Run klaar: $N opnames."
+
+      # De openbare nauwkeurigheidspagina. Eén keer per run en niet in de lus:
+      # hij rekent de hele dataset door en dat hoeft niet elke tien minuten.
+      # Mislukt dit, dan is dat geen reden om de meetronde te laten falen —
+      # de metingen zijn het product, de pagina is de etalage.
+      - name: Nauwkeurigheidspagina bijwerken
+        env:
+          KNMI_OPENDATA_KEY: ${{ secrets.KNMI_OPENDATA_KEY }}
+        run: |
+          node pagina.mjs || { echo "pagina.mjs faalde"; exit 0; }
+          git add docs/
+          if ! git diff --cached --quiet; then
+            git commit -q -m "pagina: cijfers bijgewerkt $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase --autostash -q origin "${GITHUB_REF_NAME}" || git rebase --abort || true
+            git push -q || echo "push faalde, volgende run opnieuw"
+          fi
 
       # Klaagt als een bron een etmaal lang niets oplevert. Faalt met opzet:
       # een gefaalde taak levert een mail op, een regel in een log niet. Op

@@ -7,3 +7,6 @@
 # faalde elke commit ("You are not currently on a branch") en bleven drie uur
 # aan metingen op de wegwerp-runner staan.
 data/*.ndjson merge=union
+
+# Radarbeelden: zelfde regel, ander pad.
+data/radar/*.ndjson merge=union

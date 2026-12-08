@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoe goed is onze regenvoorspelling? — gemeten, niet beloofd</title>
+<meta name="description" content="Een doorlopende meting van onze eigen regenvoorspelling tegen onafhankelijke metingen van het KNMI en de waterschappen. Inclusief wat we fout doen.">
+<style>
+  :root { --ink:#14171c; --zacht:#5b6472; --lijn:#e3e7ee; --nat:#2F6FE0; --zon:#C98A1F; --vlak:#f7f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:720px; margin:0 auto; padding:48px 24px 96px; }
+  h1 { font-size:34px; line-height:1.2; letter-spacing:-.02em; margin:0 0 12px; }
+  h2 { font-size:21px; letter-spacing:-.01em; margin:48px 0 12px; }
+  h3 { font-size:16px; margin:28px 0 8px; color:var(--zacht); font-weight:600; }
+  p { margin:0 0 16px; }
+  .lead { font-size:19px; color:var(--zacht); margin-bottom:8px; }
+  .meta { font-size:14px; color:var(--zacht); border-top:1px solid var(--lijn); padding-top:12px; margin-top:28px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0 8px; font-size:15px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--lijn); }
+  th { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--zacht); font-weight:600; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .kaart { background:var(--vlak); border:1px solid var(--lijn); border-radius:12px; padding:20px 22px; margin:20px 0; }
+  .groot { display:flex; gap:28px; flex-wrap:wrap; margin:20px 0 4px; }
+  .groot div { flex:1 1 140px; }
+  .cijfer { font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1; }
+  .cijfer.nat { color:var(--nat); } .cijfer.waarschuwing { color:var(--zon); }
+  .label { font-size:14px; color:var(--zacht); margin-top:6px; }
+  .balk { height:8px; background:var(--lijn); border-radius:4px; overflow:hidden; margin-top:10px; }
+  .balk i { display:block; height:100%; background:var(--nat); }
+  ul { margin:0 0 16px; padding-left:22px; } li { margin-bottom:8px; }
+  code { background:var(--vlak); padding:2px 5px; border-radius:4px; font-size:14px; }
+  a { color:var(--nat); }
+  footer { font-size:14px; color:var(--zacht); border-top:1px solid var(--lijn); margin-top:56px; padding-top:20px; }
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Hoe goed is onze regenvoorspelling?</h1>
+<p class="lead">Gemeten, niet beloofd. Elke tien minuten vergelijken we onze
+voorspelling met wat er daadwerkelijk uit de lucht kwam, op negen plaatsen in
+Nederland. Dit is de uitkomst — inclusief wat we fout doen.</p>
+<p class="meta">Periode 2026-06-29 t/m 2026-12-07 · 100.466 opnames · bijgewerkt 2026-12-08 12:55 UTC</p>
+
+<h2>Gaat het regenen? Een half uur vooruit</h2>
+<div class="groot">
+  <div>
+    <div class="cijfer nat">70%</div>
+    <div class="label">van de buien zien we komen</div>
+    <div class="balk"><i style="width:70%"></i></div>
+  </div>
+  <div>
+    <div class="cijfer waarschuwing">30%</div>
+    <div class="label">van onze meldingen is vals alarm</div>
+    <div class="balk"><i style="width:30%;background:var(--zon)"></i></div>
+  </div>
+</div>
+<p class="meta">32.446 vergelijkingen. Een uur vooruit:
+69% gezien, 34% vals alarm.</p>
+
+<div class="kaart">
+<h3 style="margin-top:0">Dat tweede getal verstoppen we niet</h3>
+<p style="margin-bottom:0">Een op de drie meldingen is onterecht. Dat is niet
+mooi, en het is de reden dat we het meten: zonder meting weet je het niet, en
+dan kun je het ook niet verbeteren. Toen we de regenmeters van de waterschappen
+als derde stem gingen meewegen ging het vals alarm van
+41% naar 30%. Dat kostte ons
+trefkans — van 72% naar 70% — en dat
+vonden we een goede ruil.</p>
+</div>
+
+<h2>Wanneer begint het? De timing van de bui-start</h2>
+<p>Een voorspelling kan de juiste bui hebben en er een half uur naast zitten.
+Daarom meten we dit apart: van alle buien die begonnen, bij hoeveel zaten we
+binnen een kwartier op de starttijd — gelezen een half uur van tevoren.</p>
+<div class="groot">
+  <div>
+    <div class="cijfer nat">49%</div>
+    <div class="label">binnen een kwartier op de starttijd</div>
+    <div class="balk"><i style="width:49%"></i></div>
+  </div>
+</div>
+<p class="meta">174 bui-starts. De correctie per bron is geijkt op de
+eerste helft van de periode en gemeten op de tweede, zodat we ons niet op ons
+eigen antwoord ijken.</p>
+
+<h2>Wat kan de open data alleen?</h2>
+<p>Een deel van ons resultaat rust op bronnen die niet vrij gebruikt mogen
+worden. Daarom zetten we het ernaast: dit is wat er overblijft met uitsluitend
+openbaar gelicentieerde data — de KNMI-radar, het KNMI-model Harmonie en de
+regenmeters van de waterschappen.</p>
+<table>
+<thead><tr><th>Wat we meten</th><th class="n">Nu</th><th class="n">Alleen open data</th></tr></thead>
+<tbody>
+<tr><td>Buien gezien (30 min)</td><td class="n">70%</td><td class="n">66%</td></tr>
+<tr><td>Vals alarm (30 min)</td><td class="n">30%</td><td class="n">24%</td></tr>
+<tr><td>Starttijd binnen een kwartier</td><td class="n">49%</td><td class="n">28%</td></tr>
+</tbody>
+</table>
+<p>Het verschil in die laatste regel is groot, en het komt niet doordat de
+KNMI-radar onnauwkeurig is. Hij is het juist niet. Het komt doordat hij een bui
+veel minder vaak <em>ziet aankomen</em>: 45% van de
+buien tegen 73%. De
+radarbeelden eronder zijn dezelfde; het verschil zit in de extrapolatie. Dat is
+waar we nu aan werken.</p>
+
+<h2>Houdt het stand per maand?</h2>
+<p>Eén goed cijfer over een half jaar kan een goede maand zijn met vijf slechte
+eromheen. Dus hier is het per maand, zonder opsmuk. De tabel begint later dan
+de meetperiode omdat de regenmeters van de waterschappen pas vanaf september
+binnenkwamen; daarvoor konden we deze vergelijking niet maken.</p>
+<table>
+<thead><tr><th>Maand</th><th class="n">Vergelijkingen</th><th class="n">Gezien</th><th class="n">Vals alarm</th></tr></thead>
+<tbody>
+<tr><td>2026-09</td><td class="n">16.483</td><td class="n">50%</td><td class="n">40%</td></tr>
+<tr><td>2026-10</td><td class="n">16.326</td><td class="n">70%</td><td class="n">28%</td></tr>
+<tr><td>2026-11</td><td class="n">15.784</td><td class="n">64%</td><td class="n">38%</td></tr>
+<tr><td>2026-12</td><td class="n">2.220</td><td class="n">60%</td><td class="n">28%</td></tr>
+</tbody>
+</table>
+
+<h2>Hoe we meten</h2>
+<ul>
+<li><strong>Waarheid.</strong> De dichtstbijzijnde onafhankelijke meting: een
+KNMI-weerstation of een regenmeter van een waterschap. Nooit onze eigen radar —
+dan zou je je spiegel meten.</li>
+<li><strong>Drempel.</strong> 0,1 mm per uur. Daaronder noemen we het droog.</li>
+<li><strong>Nat of droog.</strong> Voor elk tijdstip vergelijken we wat we een
+half uur eerder zeiden met wat de meting zegt. "Gezien" is het aandeel natte
+momenten dat we voorspelden; "vals alarm" het aandeel van onze meldingen waar
+het droog bleef.</li>
+<li><strong>Eerlijke vergelijking.</strong> We rekenen alleen op momenten waar
+álle vergeleken bronnen data hadden. Zonder die regel voorspelt een bron die
+niets geleverd heeft per definitie "droog", mist elke bui en krijgt een
+onzinnig cijfer.</li>
+<li><strong>Bui-start.</strong> Een overgang van droog naar nat, na minstens een
+half uur droog. Eén meting per bui, niet per opname, anders telt een lange bui
+twintig keer mee.</li>
+</ul>
+
+<h2>Wat we niet beweren</h2>
+<ul>
+<li>Niet dat we nauwkeuriger zijn dan andere regenapps. Dat hebben we niet
+gemeten, en waar we het wel konden vergelijken was het verschil kleiner dan de
+foutmarge.</li>
+<li>Niet dat deze cijfers overal in Nederland gelden. Ze zijn gemeten op negen
+plaatsen, en een regenmeter staat gemiddeld een paar kilometer van je vandaan.</li>
+<li>Niet dat ze morgen hetzelfde zijn. Daarom werkt deze pagina zichzelf bij.</li>
+</ul>
+
+<footer>
+<p>Alle ruwe metingen en de rekenscripts staan openbaar op
+<a href="https://github.com/ditalles/plenspauze-accuracy">github.com/ditalles/plenspauze-accuracy</a>.
+Je kunt elk cijfer op deze pagina zelf nalopen met <code>node pagina.mjs</code>.</p>
+<p>Databronnen: neerslagradar, waarschuwingen, het model Harmonie en de
+gecombineerde waterschapsregenmeters van het <strong>KNMI</strong>
+(CC BY 4.0) · achtergrondkaart <strong>PDOK / Kadaster</strong> BRT
+(CC BY 4.0) · verwachtingen van Open-Meteo · locatiegegevens van
+OpenStreetMap.</p>
+</footer>
+
+</div></body></html>
