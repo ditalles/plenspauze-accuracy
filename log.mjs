@@ -413,6 +413,31 @@ async function edrStations() {
   return _edrLocaties;
 }
 
+/**
+ * Temperatuur + dauwpunt bij het dichtstbijzijnde station dat ze ÉCHT meet.
+ * Alleen nodig als het regenstation ze niet heeft (tempC is daar ~10% leeg).
+ * Voor "landt het?": T − dauwpunt zegt hoe droog de lucht onder de wolk is.
+ */
+async function fetchLuchtNabij(lat, lon, runEpoch) {
+  const stations = await edrStations();
+  const van = new Date(runEpoch - 40 * 60000).toISOString().replace(/\.\d+Z$/, 'Z');
+  const tot = new Date(runEpoch).toISOString().replace(/\.\d+Z$/, 'Z');
+  const met = stations
+    .map((s) => ({ ...s, km: Math.hypot((s.lat - lat) * 111, (s.lon - lon) * 68) }))
+    .sort((a, b) => a.km - b.km);
+  for (const s of met.slice(0, 5)) {
+    const j = await edr(`/locations/${s.id}`, { 'parameter-name': 'ta,td,rh', datetime: `${van}/${tot}` });
+    const cov = j?.coverages?.[0];
+    const t = laatste(cov, 'ta'), d = laatste(cov, 'td');
+    if (!t || !d) continue;
+    return {
+      naam: s.naam, id: s.id, afstandKm: Math.round(s.km * 10) / 10,
+      tempC: t.waarde, dauwpuntC: d.waarde, vochtPct: laatste(cov, 'rh')?.waarde ?? null, tijd: d.tijd,
+    };
+  }
+  return null;
+}
+
 /** Laatste niet-lege waarde uit een CoverageJSON-reeks, met bijbehorende tijd. */
 function laatste(cov, param) {
   const vals = cov?.ranges?.[param]?.values;
@@ -442,7 +467,9 @@ async function fetchEdrNabij(lat, lon, runEpoch) {
   // Hooguit drie stations proberen: het dichtstbijzijnde meet niet altijd regen.
   for (const s of met.slice(0, 3)) {
     const j = await edr(`/locations/${s.id}`, {
-      'parameter-name': 'dd,ff,fx,ta,rg',
+      // td/rh: droogte onder de wolk ("landt het?"); dr: regenduur in s per
+      // 10 min — gevoeliger dan de intensiteit bij motregen.
+      'parameter-name': 'dd,ff,fx,ta,rg,td,rh,dr',
       datetime: `${van}/${tot}`,
     });
     const cov = j?.coverages?.[0];
@@ -460,6 +487,9 @@ async function fetchEdrNabij(lat, lon, runEpoch) {
       windRichting: richting ? richting.waarde : null,
       stootMs: laatste(cov, 'fx')?.waarde ?? null,
       tempC: laatste(cov, 'ta')?.waarde ?? null,
+      dauwpuntC: laatste(cov, 'td')?.waarde ?? null,
+      vochtPct: laatste(cov, 'rh')?.waarde ?? null,
+      regenDuurS: laatste(cov, 'dr')?.waarde ?? null,
       tijd: (regen ?? wind).tijd,
     };
   }
@@ -617,6 +647,12 @@ for (const loc of locations) {
       console.error(`  EDR ${loc.naam}: ${e.message}`);
       return null;
     });
+    // Droogte onder de wolk: van het regenstation als dat temp+dauwpunt
+    // meet, anders het dichtstbijzijnde station dat dat wel doet.
+    const lucht = edrstation?.tempC != null && edrstation?.dauwpuntC != null
+      ? { naam: edrstation.naam, id: edrstation.id, afstandKm: edrstation.afstandKm, tempC: edrstation.tempC,
+          dauwpuntC: edrstation.dauwpuntC, vochtPct: edrstation.vochtPct, tijd: edrstation.tijd }
+      : await fetchLuchtNabij(loc.lat, loc.lon, runEpoch).catch(() => null);
     records.push({
       ts: runIso,
       epoch: runEpoch,
@@ -628,6 +664,7 @@ for (const loc of locations) {
       meterRadar,
       samenmeten,
       edrstation,
+      lucht,
       ours,
       knmi,
       buienradar,

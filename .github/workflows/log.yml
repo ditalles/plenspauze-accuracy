@@ -81,7 +81,7 @@ jobs:
             # Ruwe radarbeelden, voor een eigen extrapolatie. Apart proces en
             # apart bestand, zodat een storing hier de metingen niet raakt —
             # dezelfde scheiding als de per-bron vangnetten in log.mjs.
-            python3 radarbeelden.py || echo "radarbeelden.py faalde, ga door"
+            python3 radarbeelden.py --frames 6 || echo "radarbeelden.py faalde, ga door"
             git add data/
             if ! git diff --cached --quiet; then
               git commit -q -m "log: opname $(date -u +%Y-%m-%dT%H:%MZ)"
